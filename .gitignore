@@ -48,3 +48,9 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
