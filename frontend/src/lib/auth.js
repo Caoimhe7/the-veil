@@ -6,6 +6,12 @@ function notifyAuthChange() {
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 }
 
+/** Prefixed API path. In production set VITE_API_URL to your backend origin. */
+export function apiUrl(path) {
+  const base = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+  return `${base}${path}`;
+}
+
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -44,7 +50,7 @@ export async function authFetch(url, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  return fetch(url, {
+  return fetch(apiUrl(url), {
     ...options,
     headers,
   });
