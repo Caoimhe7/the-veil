@@ -1,0 +1,16 @@
+{
+  "name": "the-veil",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix frontend install && npm --prefix frontend run build",
+    "start:api": "npm --prefix backend start",
+    "db:schema": "node scripts/apply-neon-schema.js",
+    "test:neon-auth": "node scripts/test-neon-auth.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.13",
+    "@neon/env": "^2.1.16",
+    "dotenv": "^18.0.8",
+    "pg": "^8.23.1"
+  }
+}

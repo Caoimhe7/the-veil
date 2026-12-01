@@ -1,4 +1,9 @@
-require("dotenv").config();
+const path = require("path");
+const dotenv = require("dotenv");
+
+// Local secrets first (JWT/CORS/PORT), then Neon-pulled vars override DATABASE_URL.
+dotenv.config({ path: path.join(__dirname, ".env") });
+dotenv.config({ path: path.join(__dirname, "../.env.local"), override: true });
 
 const express = require("express");
 const cors = require("cors");
