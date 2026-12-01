@@ -30,3 +30,12 @@ CREATE TABLE IF NOT EXISTS reservations (
 
 -- Guest bookings are allowed (no linked account).
 ALTER TABLE reservations ALTER COLUMN user_id DROP NOT NULL;
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

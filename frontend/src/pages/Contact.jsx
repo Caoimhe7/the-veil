@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../lib/auth";
 
 const INITIAL_FORM = {
   name: "",
@@ -19,7 +20,7 @@ function Contact() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -46,13 +47,30 @@ function Contact() {
 
     setIsSubmitting(true);
 
-    window.setTimeout(() => {
+    try {
+      const response = await fetch(apiUrl("/api/contact"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setError(data.error || "Unable to send your message right now.");
+        return;
+      }
+
       setForm(INITIAL_FORM);
       setSuccess(
-        "Thank you for reaching out. Your message has been received, and our team will be in touch soon."
+        data.message ||
+          "Thank you for reaching out. Your message has been received, and our team will be in touch soon."
       );
+    } catch {
+      setError("Unable to reach the server. Please try again.");
+    } finally {
       setIsSubmitting(false);
-    }, 600);
+    }
   }
 
   return (
