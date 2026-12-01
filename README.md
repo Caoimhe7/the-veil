@@ -4,6 +4,13 @@ A celestial cocktail bar website built as a **first full-stack junior developer 
 
 THE VEIL is a dark, elegant booking-and-browse experience: cocktail menus, brand story, reservations, and user accounts — with a React frontend and an Express + PostgreSQL backend.
 
+## Live Demo
+
+- Website: https://the-veil-q2ib.onrender.com
+- API: https://the-veil-api.onrender.com
+
+> Free Render services may sleep when idle — the first load can take ~30–60 seconds.
+
 ---
 
 ## Features
