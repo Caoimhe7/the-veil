@@ -1,6 +1,37 @@
 ﻿
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
+html {
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
 
+body {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  background-color: #0B1020;
+  color: #C4C6D9;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+#root {
+  min-width: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
 
 /* THE VEIL wordmark */
 .brand-name {
@@ -67,7 +98,7 @@ letter-spacing: 2px;
 .homepage-header {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1100;
   width: 100%;
   background:
     linear-gradient(
@@ -78,6 +109,10 @@ letter-spacing: 2px;
     #0B1020;
   border-bottom: 1px solid rgba(156, 128, 77, 0.35);
   backdrop-filter: blur(10px);
+}
+
+.homepage-header--menu-open {
+  border-bottom-color: transparent;
 }
 
 .navbar-inner {
@@ -137,8 +172,9 @@ letter-spacing: 2px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 14px;
+  gap: 10px;
   flex: 0 0 auto;
+  min-width: 0;
 }
 
 .homepage-header nav a {
@@ -362,6 +398,8 @@ letter-spacing: 2px;
   flex-direction: column;
   align-items: center;
   gap: 16px;
+  width: 100%;
+  max-width: 320px;
 }
 
 .mobile-account-card {
@@ -388,23 +426,44 @@ letter-spacing: 2px;
 
 @media (max-width: 960px) {
   .mobile-menu-button {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .desktop-nav,
-  .navbar-book,
-  .navbar-auth,
-  .navbar-profile {
-    display: none;
+  .homepage-header .navbar-auth,
+  .homepage-header .navbar-profile {
+    display: none !important;
+  }
+
+  .homepage-header .navbar-book {
+    display: inline-flex;
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .homepage-header--menu-open .navbar-book,
+  .homepage-header--menu-open .navbar-brand {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .navbar-inner {
-    padding: 14px 18px;
+    padding: 12px 16px;
+    gap: 12px;
   }
 
   .navbar-brand-name {
-    font-size: 18px;
-    letter-spacing: 0.22em;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+  }
+
+  .navbar-brand-tag {
+    font-size: 9px;
+    letter-spacing: 0.16em;
   }
 }
 
@@ -422,25 +481,37 @@ letter-spacing: 2px;
   }
 }
 
+@media (max-width: 420px) {
+  .homepage-header .navbar-book {
+    display: none !important;
+  }
+
+  .navbar-brand-tag {
+    display: none;
+  }
+}
+
 .mobile-nav {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   position: fixed;
-  z-index: 1000;
+  z-index: 1050;
   inset: 0;
-  background:
-    radial-gradient(ellipse at top, rgba(31, 42, 68, 0.7) 0%, transparent 55%),
-    #0B1020;
+  padding: 88px 24px 40px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #0B1020;
 }
 
 .mobile-nav-brand {
-  margin: 0 0 36px;
+  margin: 0 0 28px;
   color: #C9A96B;
   font-family: "Playfair Display", serif;
-  font-size: 28px;
-  letter-spacing: 0.3em;
+  font-size: clamp(22px, 6vw, 28px);
+  letter-spacing: 0.28em;
+  text-align: center;
 }
 
 .mobile-nav ul {
@@ -451,12 +522,19 @@ letter-spacing: 2px;
   padding: 0;
   margin: 0;
   font-family: Montserrat, sans-serif;
-  font-size: 18px;
-  gap: 28px;
+  font-size: clamp(16px, 4.5vw, 18px);
+  gap: 22px;
+  width: 100%;
+  max-width: 320px;
 }
 
 .mobile-nav .book-now-link {
   margin-top: 4px;
+}
+
+.mobile-nav a {
+  display: inline-block;
+  text-align: center;
 }
 
 .x-icon {
@@ -644,23 +722,25 @@ min-height: 100vh;
 .heros-content .the-veil-logo {
   color: #C9A96B;
   font-family: "Playfair Display", serif;
-  font-size: 70px;
-  letter-spacing: 4px;
+  font-size: clamp(42px, 8vw, 70px);
+  letter-spacing: 0.08em;
   margin: 0;
-  padding: 0;
+  padding: 0 12px;
   line-height: 1.1;
+  text-align: center;
   text-shadow: 0 2px 24px rgba(11, 16, 32, 0.65);
 }
 
 .heros-content .homepage-tagline {
   color: #C4C6D9;
   font-family: Montserrat, sans-serif;
-  font-size: 15px;
-  letter-spacing: 3px;
+  font-size: clamp(13px, 2.4vw, 15px);
+  letter-spacing: 0.18em;
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
   font-weight: 400;
   line-height: 1.5;
+  text-align: center;
   text-shadow: 0 1px 16px rgba(11, 16, 32, 0.7);
 }
 
@@ -2106,5 +2186,124 @@ letter-spacing: 2px;
   .account-panel-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* SHARED RESPONSIVE PAGE RHYTHM */
+
+@media (max-width: 960px) {
+  .menu-hero,
+  .our-story-hero,
+  .book-now-header,
+  .auth-hero,
+  .contact-hero,
+  .account-hero {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .book-now-header h1,
+  .auth-hero h1,
+  .contact-hero h1,
+  .account-hero h1,
+  .menus-page-background .menu-heading,
+  .our-story-container h1 {
+    font-size: clamp(36px, 10vw, 48px);
+    letter-spacing: 0.06em;
+  }
+
+  .book-now-header p,
+  .auth-intro,
+  .contact-intro,
+  .account-intro,
+  .menu-intro,
+  .our-story-intro {
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 0 4px;
+  }
+
+  .booking-form-container,
+  .auth-form-container,
+  .contact-layout,
+  .account-layout {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 640px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .booking-field input,
+  .booking-field textarea,
+  .auth-form input,
+  .auth-form textarea,
+  .contact-form input,
+  .contact-form textarea,
+  .account-form input,
+  .account-form textarea,
+  .reservation-edit-form input,
+  .reservation-edit-form textarea {
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .book-now-button,
+  .reservation-secondary-button,
+  .reservation-danger-button {
+    width: 100%;
+  }
+
+  .reservation-actions {
+    flex-direction: column;
+  }
+
+  .heros-content {
+    gap: 24px;
+    width: 100%;
+    padding: 0 16px;
+  }
+
+  .heros-mobile-container {
+    padding: 72px 16px 40px;
+    min-height: calc(100vh - 64px);
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar-inner {
+    padding: 10px 12px;
+  }
+
+  .mobile-nav {
+    padding: 80px 16px 32px;
+  }
+
+  .menu-featured-item img,
+  .our-story-atmosphere img {
+    height: 200px;
+  }
+
+  .contact-page,
+  .account-page,
+  .auth-page,
+  .book-now-background {
+    padding-bottom: 48px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1200px) {
+  .navbar-inner {
+    padding: 14px 20px;
+  }
+
+  .navbar-links {
+    gap: 16px;
+  }
+
+  .homepage-header nav a {
+    font-size: 11px;
   }
 }

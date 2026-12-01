@@ -72,8 +72,29 @@ function Navbar() {
     navigate("/login");
   }
 
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isMenuOpen]);
+
   return (
-    <header className="homepage-header">
+    <header
+      className={`homepage-header${isMenuOpen ? " homepage-header--menu-open" : ""}`}
+    >
       <div className="navbar-inner">
         <Link to="/" className="navbar-brand" onClick={closeMenu}>
           <span className="navbar-brand-name">THE VEIL</span>
@@ -99,7 +120,11 @@ function Navbar() {
 
         <div className="navbar-actions">
           {location.pathname !== "/" && (
-            <Link to="/reservations" className="book-now-link navbar-book">
+            <Link
+              to="/reservations"
+              className="book-now-link navbar-book"
+              onClick={closeMenu}
+            >
               Book Now
             </Link>
           )}
