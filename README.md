@@ -1,45 +1,126 @@
-**Edit a file, create a new file, and clone from Bitbucket in under 2 minutes**
+# THE VEIL
 
-When you're done, you can delete the content in this README and update the file with details for others getting started with your repository.
+A celestial cocktail bar website built as a **first full-stack junior developer project** by a self-taught developer.
 
-*We recommend that you open this README in another tab as you perform the tasks below. You can [watch our video](https://youtu.be/0ocf7u76WSo) for a full demo of all the steps in this tutorial. Open the video in a new tab to avoid leaving Bitbucket.*
-
----
-
-## Edit a file
-
-You’ll start by editing this README file to learn how to edit a file in Bitbucket.
-
-1. Click **Source** on the left side.
-2. Click the README.md link from the list of files.
-3. Click the **Edit** button.
-4. Delete the following text: *Delete this line to make a change to the README from Bitbucket.*
-5. After making your change, click **Commit** and then **Commit** again in the dialog. The commit page will open and you’ll see the change you just made.
-6. Go back to the **Source** page.
+THE VEIL is a dark, elegant booking-and-browse experience: cocktail menus, brand story, reservations, and user accounts — with a React frontend and an Express + PostgreSQL backend.
 
 ---
 
-## Create a file
+## Features
 
-Next, you’ll add a new file to this repository.
-
-1. Click the **New file** button at the top of the **Source** page.
-2. Give the file a filename of **contributors.txt**.
-3. Enter your name in the empty file space.
-4. Click **Commit** and then **Commit** again in the dialog.
-5. Go back to the **Source** page.
-
-Before you move on, go ahead and explore the repository. You've already seen the **Source** page, but check out the **Commits**, **Branches**, and **Settings** pages.
+- Celestial-themed homepage and brand UI
+- Global navigation with logged-in account menu
+- Menus page with featured cocktail photos
+- Our Story brand narrative
+- Contact page with venue details (UI by design)
+- Register / Login with JWT authentication
+- My Account: edit profile details
+- Book Now: save reservations to the database
+- View personal reservations in My Account
 
 ---
 
-## Clone a repository
+## Tech Stack
 
-Use these steps to clone from SourceTree, our client for using the repository command-line free. Cloning allows you to work on your files locally. If you don't yet have SourceTree, [download and install first](https://www.sourcetreeapp.com/). If you prefer to clone from the command line, see [Clone a repository](https://confluence.atlassian.com/x/4whODQ).
+| Layer | Tools |
+|------|--------|
+| Frontend | React, Vite, React Router |
+| Styling | CSS (custom navy/gold design system) |
+| Backend | Node.js, Express |
+| Database | PostgreSQL |
+| Auth | bcrypt password hashing, JWT sessions |
 
-1. You’ll see the clone button under the **Source** heading. Click that button.
-2. Now click **Check out in SourceTree**. You may need to create a SourceTree account or log in.
-3. When you see the **Clone New** dialog in SourceTree, update the destination path and name if you’d like to and then click **Clone**.
-4. Open the directory you just created to see your repository’s files.
+---
 
-Now that you're more familiar with your Bitbucket repository, go ahead and add a new file locally. You can [push your change back to Bitbucket with SourceTree](https://confluence.atlassian.com/x/iqyBMg), or you can [add, commit,](https://confluence.atlassian.com/x/8QhODQ) and [push from the command line](https://confluence.atlassian.com/x/NQ0zDQ).
+## Project Structure
+
+```text
+theveilrepository/
+├── frontend/     # React website
+├── backend/      # Express API + PostgreSQL
+└── docs/         # Project learning / portfolio guide
+```
+
+---
+
+## How to Run Locally
+
+### 1) Database
+
+1. Create a PostgreSQL database named `theveil`
+2. In `backend/`, copy `.env.example` to `.env` and set:
+   - `DATABASE_URL`
+   - `JWT_SECRET`
+   - `CORS_ORIGIN` (usually `http://localhost:5173`)
+3. Apply the schema:
+
+```bash
+cd backend
+psql "$DATABASE_URL" -f schema.sql
+```
+
+### 2) Backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+API runs at `http://localhost:3000`
+
+> On Windows PowerShell, if `npm run dev` is blocked by execution policy, use:
+> `npm.cmd run dev`
+
+### 3) Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Site runs at `http://localhost:5173`  
+Vite proxies `/api` requests to the backend.
+
+---
+
+## Main Routes
+
+| URL | Page |
+|-----|------|
+| `/` | Home |
+| `/menus` | Cocktail menus |
+| `/our-story` | Brand story |
+| `/reservations` | Book a table |
+| `/login` | Log in |
+| `/register` | Create account |
+| `/account` | Profile + reservations |
+| `/contact` | Contact details UI |
+
+---
+
+## Scope Notes
+
+- **Contact** is a branded details/UI page (not a message-saving backend), by design.
+- Reservations require login so bookings stay linked to the user account.
+- This project is intended as a junior portfolio / learning MVP, not a production hospitality platform.
+
+---
+
+## Documentation
+
+Full junior mastery guide (every important file, PostgreSQL, auth, reservations, and how to explain it):
+
+- [`docs/THE-VEIL-EVERYTHING-A-Junior-Must-Know.pdf`](docs/THE-VEIL-EVERYTHING-A-Junior-Must-Know.pdf)
+
+---
+
+## Skills Demonstrated
+
+- React component composition and routing
+- Form handling and client-side validation
+- REST API design with Express
+- PostgreSQL schema + SQL queries
+- Secure auth basics (hashing + JWT)
+- End-to-end feature wiring (UI → API → database)

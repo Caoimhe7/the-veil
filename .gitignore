@@ -7,6 +7,11 @@
 node_modules/
 dist/
 
+# Environment / secrets
+.env
+.env.local
+backend/.env
+
 # Compiled Java class files
 *.class
 
