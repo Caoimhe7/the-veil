@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { authFetch, getToken, getUser } from "../lib/auth";
+import { apiUrl, authFetch, getToken, getUser } from "../lib/auth";
 
 const INITIAL_FORM = {
   firstName: "",
@@ -50,28 +50,30 @@ function Reservations() {
     event.preventDefault();
     setError("");
     setSuccess("");
-
-    if (!isLoggedIn) {
-      setError("Please log in to save a reservation to your account.");
-      return;
-    }
-
     setIsSubmitting(true);
 
+    const payload = {
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      guests: Number(form.guests),
+      bookingDate: form.bookingDate,
+      bookingTime: form.bookingTime,
+      specialRequests: form.specialRequests,
+    };
+
     try {
-      const response = await authFetch("/api/reservations", {
-        method: "POST",
-        body: JSON.stringify({
-          firstName: form.firstName,
-          lastName: form.lastName,
-          email: form.email,
-          phone: form.phone,
-          guests: Number(form.guests),
-          bookingDate: form.bookingDate,
-          bookingTime: form.bookingTime,
-          specialRequests: form.specialRequests,
-        }),
-      });
+      const response = isLoggedIn
+        ? await authFetch("/api/reservations", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          })
+        : await fetch(apiUrl("/api/reservations"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
 
       const data = await response.json().catch(() => ({}));
 
@@ -81,7 +83,9 @@ function Reservations() {
       }
 
       setSuccess(
-        "Your table is booked. You can view it anytime in My Account."
+        isLoggedIn
+          ? "Your table is booked. You can view it anytime in My Account."
+          : "Your table is booked as a guest. Create an account next time to keep reservations in My Account."
       );
       setForm((current) => ({
         ...INITIAL_FORM,
@@ -112,133 +116,139 @@ function Reservations() {
         {!isLoggedIn ? (
           <div className="booking-login-note">
             <p>
-              Log in to book a table and keep your reservations in your account.
+              You can reserve as a guest, or{" "}
+              <Link to="/login">log in</Link> /{" "}
+              <Link to="/register">create an account</Link> to keep bookings in
+              My Account.
             </p>
-            <div className="booking-login-actions">
-              <Link to="/login" className="book-now-button">
-                Log In
-              </Link>
-              <Link to="/register" className="booking-secondary-link">
-                Create an account
-              </Link>
-            </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            {error ? <p className="account-error">{error}</p> : null}
-            {success ? <p className="account-success">{success}</p> : null}
+        ) : null}
 
-            <div className="booking-field">
-              <label htmlFor="booking-first-name">First Name</label>
-              <input
-                id="booking-first-name"
-                name="firstName"
-                type="text"
-                value={form.firstName}
-                onChange={handleChange}
-                required
-              />
-            </div>
+        <form onSubmit={handleSubmit}>
+          {error ? <p className="account-error">{error}</p> : null}
+          {success ? <p className="account-success">{success}</p> : null}
 
-            <div className="booking-field">
-              <label htmlFor="booking-last-name">Last Name</label>
-              <input
-                id="booking-last-name"
-                name="lastName"
-                type="text"
-                value={form.lastName}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-first-name">First Name</label>
+            <input
+              id="booking-first-name"
+              name="firstName"
+              type="text"
+              value={form.firstName}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-email">Email</label>
-              <input
-                id="booking-email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-last-name">Last Name</label>
+            <input
+              id="booking-last-name"
+              name="lastName"
+              type="text"
+              value={form.lastName}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-phone">Phone Number</label>
-              <input
-                id="booking-phone"
-                name="phone"
-                type="tel"
-                value={form.phone}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-email">Email</label>
+            <input
+              id="booking-email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-guests">Number of Guests</label>
-              <input
-                id="booking-guests"
-                name="guests"
-                type="number"
-                min="1"
-                value={form.guests}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-phone">Phone Number</label>
+            <input
+              id="booking-phone"
+              name="phone"
+              type="tel"
+              value={form.phone}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-date">Booking Date</label>
-              <input
-                id="booking-date"
-                name="bookingDate"
-                type="date"
-                value={form.bookingDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-guests">Number of Guests</label>
+            <input
+              id="booking-guests"
+              name="guests"
+              type="number"
+              min="1"
+              value={form.guests}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-time">Booking Time</label>
-              <input
-                id="booking-time"
-                name="bookingTime"
-                type="time"
-                value={form.bookingTime}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-date">Booking Date</label>
+            <input
+              id="booking-date"
+              name="bookingDate"
+              type="date"
+              value={form.bookingDate}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <label htmlFor="booking-requests">Special Requests</label>
-              <textarea
-                id="booking-requests"
-                name="specialRequests"
-                value={form.specialRequests}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-time">Booking Time</label>
+            <input
+              id="booking-time"
+              name="bookingTime"
+              type="time"
+              value={form.bookingTime}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="booking-field">
-              <button
-                className="book-now-button"
-                type="submit"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Booking..." : "Book My Table"}
-              </button>
-            </div>
+          <div className="booking-field">
+            <label htmlFor="booking-requests">Special Requests</label>
+            <textarea
+              id="booking-requests"
+              name="specialRequests"
+              value={form.specialRequests}
+              onChange={handleChange}
+            />
+          </div>
 
+          <div className="booking-field">
+            <button
+              className="book-now-button"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Booking..."
+                : isLoggedIn
+                  ? "Book My Table"
+                  : "Book as Guest"}
+            </button>
+          </div>
+
+          {isLoggedIn ? (
             <p className="booking-account-hint">
               After booking, view everything in{" "}
               <Link to="/account">My Account</Link>.
             </p>
-          </form>
-        )}
+          ) : (
+            <p className="booking-account-hint">
+              Want saved reservations later?{" "}
+              <Link to="/register">Create an account</Link>.
+            </p>
+          )}
+        </form>
       </div>
     </div>
   );

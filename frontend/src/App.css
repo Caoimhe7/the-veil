@@ -1955,8 +1955,13 @@ letter-spacing: 2px;
 }
 
 .booking-login-note {
-  padding: 28px 20px;
-  border: 1px solid rgba(156, 128, 77, 0.4);
+  padding: 18px 16px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(156, 128, 77, 0.35);
+}
+
+.booking-login-note a {
+  color: #C9A96B;
 }
 
 .booking-login-actions {

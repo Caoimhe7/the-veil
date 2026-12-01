@@ -1,5 +1,24 @@
 const jwt = require("jsonwebtoken");
 
+function readBearerUser(req) {
+  const header = req.headers.authorization || "";
+  const [scheme, token] = header.split(" ");
+
+  if (scheme !== "Bearer" || !token || !process.env.JWT_SECRET) {
+    return null;
+  }
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    return {
+      id: payload.sub,
+      email: payload.email,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const [scheme, token] = header.split(" ");
@@ -24,4 +43,10 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+/** Attaches req.user when a valid token exists; guests continue without one. */
+function optionalAuth(req, res, next) {
+  req.user = readBearerUser(req);
+  return next();
+}
+
+module.exports = { requireAuth, optionalAuth };

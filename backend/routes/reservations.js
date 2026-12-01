@@ -1,6 +1,6 @@
 const express = require("express");
 const db = require("../db");
-const { requireAuth } = require("../middleware/auth");
+const { optionalAuth, requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -22,7 +22,7 @@ router.get("/mine", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", optionalAuth, async (req, res) => {
   try {
     const firstName = String(req.body.firstName || "").trim();
     const lastName = String(req.body.lastName || "").trim();
@@ -51,6 +51,8 @@ router.post("/", requireAuth, async (req, res) => {
       return res.status(400).json({ error: "Number of guests must be at least 1." });
     }
 
+    const userId = req.user?.id || null;
+
     const result = await db.query(
       `INSERT INTO reservations
         (user_id, first_name, last_name, email, phone, guests, booking_date, booking_time, special_requests)
@@ -58,7 +60,7 @@ router.post("/", requireAuth, async (req, res) => {
        RETURNING id, first_name, last_name, email, phone, guests,
                  booking_date, booking_time, special_requests, created_at`,
       [
-        req.user.id,
+        userId,
         firstName,
         lastName,
         email,
@@ -70,7 +72,10 @@ router.post("/", requireAuth, async (req, res) => {
       ]
     );
 
-    return res.status(201).json({ reservation: result.rows[0] });
+    return res.status(201).json({
+      reservation: result.rows[0],
+      guest: !userId,
+    });
   } catch (error) {
     console.error("Create reservation error:", error);
     return res.status(500).json({ error: "Unable to save reservation right now." });

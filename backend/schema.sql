@@ -14,7 +14,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(40);
 
 CREATE TABLE IF NOT EXISTS reservations (
   id SERIAL PRIMARY KEY,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
   first_name VARCHAR(100) NOT NULL,
   last_name VARCHAR(100) NOT NULL,
   email VARCHAR(255) NOT NULL,
@@ -25,3 +25,6 @@ CREATE TABLE IF NOT EXISTS reservations (
   special_requests TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Guest bookings are allowed (no linked account).
+ALTER TABLE reservations ALTER COLUMN user_id DROP NOT NULL;
