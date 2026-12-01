@@ -1361,25 +1361,43 @@ font-size: 15px;
 .book-now-background {
   background-color: #0B1020;
   min-height: 100vh;
+  padding-bottom: 48px;
 }
 
 .booking-form-container {
   max-width: 600px;
-  margin:40px auto;
- 
+  margin: 36px auto 0;
+  padding: 0 20px 40px;
 }
 
+.book-now-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 20px 12px;
+  text-align: center;
+}
 
-.book-now-header h1  {
-color:#C9A96B;
-
-font-family: Playfair Display;
+.book-now-header h1 {
+  color: #C9A96B;
+  font-family: "Playfair Display", serif;
+  font-size: 64px;
+  letter-spacing: 4px;
+  margin: 0;
+  line-height: 1.1;
 }
 
 .book-now-header p {
-
-  color:#C9A96B;
-  font-family: Montserrat;
+  color: #C4C6D9;
+  font-family: Montserrat, sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  margin: 0;
+  max-width: 560px;
 }
 
 .booking-form {
