@@ -12,6 +12,9 @@ dist/
 .env.local
 backend/.env
 
+# Personal learning notes (kept locally, not for public portfolio)
+docs/
+
 # Compiled Java class files
 *.class
 

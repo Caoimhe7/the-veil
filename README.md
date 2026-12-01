@@ -37,8 +37,7 @@ THE VEIL is a dark, elegant booking-and-browse experience: cocktail menus, brand
 ```text
 theveilrepository/
 ├── frontend/     # React website
-├── backend/      # Express API + PostgreSQL
-└── docs/         # Project learning / portfolio guide
+└── backend/      # Express API + PostgreSQL
 ```
 
 ---
@@ -105,14 +104,6 @@ Vite proxies `/api` requests to the backend.
 - **Contact** is a branded details/UI page (not a message-saving backend), by design.
 - Reservations require login so bookings stay linked to the user account.
 - This project is intended as a junior portfolio / learning MVP, not a production hospitality platform.
-
----
-
-## Documentation
-
-Full junior mastery guide (every important file, PostgreSQL, auth, reservations, and how to explain it):
-
-- [`docs/THE-VEIL-EVERYTHING-A-Junior-Must-Know.pdf`](docs/THE-VEIL-EVERYTHING-A-Junior-Must-Know.pdf)
 
 ---
 
