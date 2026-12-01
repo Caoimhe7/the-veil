@@ -76,6 +76,10 @@ function Login() {
             />
           </div>
 
+          <p className="auth-forgot">
+            <Link to="/forgot-password">Forgot password?</Link>
+          </p>
+
           <div className="booking-field">
             <button
               className="book-now-button"

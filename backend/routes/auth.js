@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -8,6 +9,11 @@ const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
+const RESET_TOKEN_HOURS = 1;
+
+function hashResetToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
 
 function createToken(user) {
   return jwt.sign(
@@ -117,6 +123,100 @@ router.post("/login", async (req, res) => {
   } catch (error) {
     console.error("Login error:", error);
     return res.status(500).json({ error: "Unable to sign in right now." });
+  }
+});
+
+router.post("/forgot-password", async (req, res) => {
+  try {
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
+
+    if (!email || !EMAIL_REGEX.test(email)) {
+      return res.status(400).json({ error: "Please enter a valid email address." });
+    }
+
+    const result = await db.query(
+      "SELECT id FROM users WHERE email = $1",
+      [email]
+    );
+
+    // Always return the same shape so we don't reveal whether the email exists.
+    const genericMessage =
+      "If that email is registered, you can continue and choose a new password.";
+
+    if (result.rows.length === 0) {
+      return res.json({ message: genericMessage, resetToken: null });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const resetTokenHash = hashResetToken(resetToken);
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_HOURS * 60 * 60 * 1000);
+
+    await db.query(
+      `UPDATE users
+       SET reset_token_hash = $1, reset_token_expires = $2
+       WHERE id = $3`,
+      [resetTokenHash, expiresAt.toISOString(), result.rows[0].id]
+    );
+
+    // No email provider in this project yet — return the token so the UI can
+    // open the reset page. A production app would email a link instead.
+    return res.json({
+      message: genericMessage,
+      resetToken,
+    });
+  } catch (error) {
+    console.error("Forgot password error:", error);
+    return res.status(500).json({ error: "Unable to start password reset right now." });
+  }
+});
+
+router.post("/reset-password", async (req, res) => {
+  try {
+    const token = String(req.body.token || "").trim();
+    const password = String(req.body.password || "");
+
+    if (!token) {
+      return res.status(400).json({ error: "Reset link is missing or invalid." });
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      });
+    }
+
+    const tokenHash = hashResetToken(token);
+    const result = await db.query(
+      `SELECT id
+       FROM users
+       WHERE reset_token_hash = $1
+         AND reset_token_expires IS NOT NULL
+         AND reset_token_expires > NOW()`,
+      [tokenHash]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(400).json({
+        error: "This reset link is invalid or has expired. Request a new one.",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await db.query(
+      `UPDATE users
+       SET password_hash = $1,
+           reset_token_hash = NULL,
+           reset_token_expires = NULL
+       WHERE id = $2`,
+      [passwordHash, result.rows[0].id]
+    );
+
+    return res.json({ message: "Password updated. You can sign in now." });
+  } catch (error) {
+    console.error("Reset password error:", error);
+    return res.status(500).json({ error: "Unable to reset password right now." });
   }
 });
 

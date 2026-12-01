@@ -1535,15 +1535,50 @@ letter-spacing: 2px;
   );
 }
 
-.auth-error {
+.auth-error,
+.auth-success {
   margin: 0 0 8px;
   padding: 12px 14px;
-  color: #EED9B6;
-  background: rgba(156, 128, 77, 0.12);
-  border: 1px solid rgba(156, 128, 77, 0.45);
   font-family: Montserrat, sans-serif;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.auth-error {
+  color: #EED9B6;
+  background: rgba(156, 128, 77, 0.12);
+  border: 1px solid rgba(156, 128, 77, 0.45);
+}
+
+.auth-success {
+  color: #E6E2DC;
+  background: rgba(31, 42, 68, 0.65);
+  border: 1px solid rgba(201, 169, 107, 0.55);
+}
+
+.auth-forgot {
+  margin: -2px 0 10px;
+  text-align: right;
+}
+
+.auth-forgot a {
+  color: #C9A96B;
+  font-family: Montserrat, sans-serif;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.auth-forgot a:hover {
+  text-decoration: underline;
+}
+
+.auth-note {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #9EA2B8;
+  font-family: Montserrat, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .auth-switch {
