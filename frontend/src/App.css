@@ -1472,14 +1472,18 @@ letter-spacing: 2px;
 }
 
 .auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
   max-width: 700px;
   margin: 0 auto;
-  padding: 48px 0 12px;
+  padding: 48px 0 20px;
   text-align: center;
 }
 
 .auth-eyebrow {
-  margin: 0 0 10px;
+  margin: 0;
   color: #C4C6D9;
   font-family: Montserrat, sans-serif;
   font-size: 12px;
@@ -1493,11 +1497,12 @@ letter-spacing: 2px;
   font-family: "Playfair Display", serif;
   font-size: 56px;
   letter-spacing: 4px;
+  line-height: 1.1;
 }
 
 .auth-intro {
   max-width: 520px;
-  margin: 18px auto 0;
+  margin: 0;
   color: #C4C6D9;
   font-family: Montserrat, sans-serif;
   font-size: 15px;
@@ -1508,13 +1513,13 @@ letter-spacing: 2px;
 .auth-ornament {
   width: 72px;
   height: 1px;
-  margin: 22px auto 0;
+  margin: 0;
   background: linear-gradient(90deg, transparent, #9C804D, transparent);
 }
 
 .auth-form-container {
   max-width: 560px;
-  margin: 28px auto 0;
+  margin: 36px auto 0;
 }
 
 .auth-form {
