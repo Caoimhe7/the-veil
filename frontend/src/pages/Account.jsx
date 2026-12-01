@@ -17,6 +17,28 @@ function formatTime(value) {
   return String(value).slice(0, 5);
 }
 
+function toDateInput(value) {
+  if (!value) return "";
+  const raw = String(value);
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString().slice(0, 10);
+}
+
+function reservationToForm(reservation) {
+  return {
+    firstName: reservation.first_name || "",
+    lastName: reservation.last_name || "",
+    email: reservation.email || "",
+    phone: reservation.phone || "",
+    guests: String(reservation.guests || 1),
+    bookingDate: toDateInput(reservation.booking_date),
+    bookingTime: formatTime(reservation.booking_time),
+    specialRequests: reservation.special_requests || "",
+  };
+}
+
 function Account() {
   const navigate = useNavigate();
   const existingUser = getUser();
@@ -32,8 +54,12 @@ function Account() {
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
   const [reservationsError, setReservationsError] = useState("");
+  const [reservationMessage, setReservationMessage] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [isLoadingReservations, setIsLoadingReservations] = useState(true);
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState(null);
+  const [isSavingReservation, setIsSavingReservation] = useState(false);
 
   useEffect(() => {
     if (!getToken()) {
@@ -86,6 +112,23 @@ function Account() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
+  function handleEditChange(event) {
+    const { name, value } = event.target;
+    setEditForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function startEditing(reservation) {
+    setReservationsError("");
+    setReservationMessage("");
+    setEditingId(reservation.id);
+    setEditForm(reservationToForm(reservation));
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditForm(null);
+  }
+
   async function handleProfileSubmit(event) {
     event.preventDefault();
     setProfileError("");
@@ -125,6 +168,82 @@ function Account() {
       setProfileError("Unable to reach the server.");
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function handleReservationSave(event) {
+    event.preventDefault();
+    if (!editingId || !editForm) return;
+
+    setReservationsError("");
+    setReservationMessage("");
+    setIsSavingReservation(true);
+
+    try {
+      const response = await authFetch(`/api/reservations/${editingId}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          firstName: editForm.firstName,
+          lastName: editForm.lastName,
+          email: editForm.email,
+          phone: editForm.phone,
+          guests: Number(editForm.guests),
+          bookingDate: editForm.bookingDate,
+          bookingTime: editForm.bookingTime,
+          specialRequests: editForm.specialRequests,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setReservationsError(data.error || "Unable to update reservation.");
+        return;
+      }
+
+      setReservations((current) =>
+        current.map((item) =>
+          item.id === editingId ? data.reservation : item
+        )
+      );
+      setReservationMessage("Reservation updated.");
+      cancelEditing();
+    } catch {
+      setReservationsError("Unable to reach the server.");
+    } finally {
+      setIsSavingReservation(false);
+    }
+  }
+
+  async function handleReservationCancel(reservationId) {
+    const confirmed = window.confirm(
+      "Cancel this reservation? This cannot be undone."
+    );
+    if (!confirmed) return;
+
+    setReservationsError("");
+    setReservationMessage("");
+
+    try {
+      const response = await authFetch(`/api/reservations/${reservationId}`, {
+        method: "DELETE",
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setReservationsError(data.error || "Unable to cancel reservation.");
+        return;
+      }
+
+      setReservations((current) =>
+        current.filter((item) => item.id !== reservationId)
+      );
+      if (editingId === reservationId) {
+        cancelEditing();
+      }
+      setReservationMessage("Reservation cancelled.");
+    } catch {
+      setReservationsError("Unable to reach the server.");
     }
   }
 
@@ -235,6 +354,10 @@ function Account() {
             <p className="account-error">{reservationsError}</p>
           ) : null}
 
+          {reservationMessage ? (
+            <p className="account-success">{reservationMessage}</p>
+          ) : null}
+
           {!isLoadingReservations && !reservationsError && reservations.length === 0 ? (
             <div className="account-empty">
               <p>You have no reservations yet.</p>
@@ -247,23 +370,181 @@ function Account() {
           <div className="reservation-list">
             {reservations.map((reservation) => (
               <article key={reservation.id} className="reservation-card">
-                <h3>
-                  {formatDate(reservation.booking_date)} ·{" "}
-                  {formatTime(reservation.booking_time)}
-                </h3>
-                <p>
-                  {reservation.guests} guest{reservation.guests === 1 ? "" : "s"}
-                </p>
-                <p>
-                  {reservation.first_name} {reservation.last_name}
-                </p>
-                <p>{reservation.email}</p>
-                <p>{reservation.phone}</p>
-                {reservation.special_requests ? (
-                  <p className="reservation-notes">
-                    Notes: {reservation.special_requests}
-                  </p>
-                ) : null}
+                {editingId === reservation.id && editForm ? (
+                  <form
+                    className="reservation-edit-form"
+                    onSubmit={handleReservationSave}
+                  >
+                    <h3>Edit reservation</h3>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-first-${reservation.id}`}>
+                        First Name
+                      </label>
+                      <input
+                        id={`edit-first-${reservation.id}`}
+                        name="firstName"
+                        type="text"
+                        value={editForm.firstName}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-last-${reservation.id}`}>
+                        Last Name
+                      </label>
+                      <input
+                        id={`edit-last-${reservation.id}`}
+                        name="lastName"
+                        type="text"
+                        value={editForm.lastName}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-email-${reservation.id}`}>
+                        Email
+                      </label>
+                      <input
+                        id={`edit-email-${reservation.id}`}
+                        name="email"
+                        type="email"
+                        value={editForm.email}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-phone-${reservation.id}`}>
+                        Phone
+                      </label>
+                      <input
+                        id={`edit-phone-${reservation.id}`}
+                        name="phone"
+                        type="tel"
+                        value={editForm.phone}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-guests-${reservation.id}`}>
+                        Guests
+                      </label>
+                      <input
+                        id={`edit-guests-${reservation.id}`}
+                        name="guests"
+                        type="number"
+                        min="1"
+                        value={editForm.guests}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-date-${reservation.id}`}>
+                        Date
+                      </label>
+                      <input
+                        id={`edit-date-${reservation.id}`}
+                        name="bookingDate"
+                        type="date"
+                        value={editForm.bookingDate}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-time-${reservation.id}`}>
+                        Time
+                      </label>
+                      <input
+                        id={`edit-time-${reservation.id}`}
+                        name="bookingTime"
+                        type="time"
+                        value={editForm.bookingTime}
+                        onChange={handleEditChange}
+                        required
+                      />
+                    </div>
+
+                    <div className="booking-field">
+                      <label htmlFor={`edit-notes-${reservation.id}`}>
+                        Special Requests
+                      </label>
+                      <textarea
+                        id={`edit-notes-${reservation.id}`}
+                        name="specialRequests"
+                        value={editForm.specialRequests}
+                        onChange={handleEditChange}
+                      />
+                    </div>
+
+                    <div className="reservation-actions">
+                      <button
+                        className="book-now-button"
+                        type="submit"
+                        disabled={isSavingReservation}
+                      >
+                        {isSavingReservation ? "Saving..." : "Save Reservation"}
+                      </button>
+                      <button
+                        type="button"
+                        className="reservation-secondary-button"
+                        onClick={cancelEditing}
+                        disabled={isSavingReservation}
+                      >
+                        Cancel Edit
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <h3>
+                      {formatDate(reservation.booking_date)} ·{" "}
+                      {formatTime(reservation.booking_time)}
+                    </h3>
+                    <p>
+                      {reservation.guests} guest
+                      {reservation.guests === 1 ? "" : "s"}
+                    </p>
+                    <p>
+                      {reservation.first_name} {reservation.last_name}
+                    </p>
+                    <p>{reservation.email}</p>
+                    <p>{reservation.phone}</p>
+                    {reservation.special_requests ? (
+                      <p className="reservation-notes">
+                        Notes: {reservation.special_requests}
+                      </p>
+                    ) : null}
+
+                    <div className="reservation-actions">
+                      <button
+                        type="button"
+                        className="reservation-secondary-button"
+                        onClick={() => startEditing(reservation)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="reservation-danger-button"
+                        onClick={() => handleReservationCancel(reservation.id)}
+                      >
+                        Cancel Booking
+                      </button>
+                    </div>
+                  </>
+                )}
               </article>
             ))}
           </div>

@@ -82,4 +82,101 @@ router.post("/", optionalAuth, async (req, res) => {
   }
 });
 
+router.patch("/:id", requireAuth, async (req, res) => {
+  try {
+    const reservationId = Number(req.params.id);
+    if (!Number.isInteger(reservationId) || reservationId < 1) {
+      return res.status(400).json({ error: "Invalid reservation id." });
+    }
+
+    const firstName = String(req.body.firstName || "").trim();
+    const lastName = String(req.body.lastName || "").trim();
+    const email = String(req.body.email || "")
+      .trim()
+      .toLowerCase();
+    const phone = String(req.body.phone || "").trim();
+    const guests = Number(req.body.guests);
+    const bookingDate = String(req.body.bookingDate || "").trim();
+    const bookingTime = String(req.body.bookingTime || "").trim();
+    const specialRequests = String(req.body.specialRequests || "").trim();
+
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !phone ||
+      !bookingDate ||
+      !bookingTime ||
+      !guests
+    ) {
+      return res.status(400).json({ error: "Please complete all required booking fields." });
+    }
+
+    if (!Number.isInteger(guests) || guests < 1) {
+      return res.status(400).json({ error: "Number of guests must be at least 1." });
+    }
+
+    const result = await db.query(
+      `UPDATE reservations
+       SET first_name = $1,
+           last_name = $2,
+           email = $3,
+           phone = $4,
+           guests = $5,
+           booking_date = $6,
+           booking_time = $7,
+           special_requests = $8
+       WHERE id = $9 AND user_id = $10
+       RETURNING id, first_name, last_name, email, phone, guests,
+                 booking_date, booking_time, special_requests, created_at`,
+      [
+        firstName,
+        lastName,
+        email,
+        phone,
+        guests,
+        bookingDate,
+        bookingTime,
+        specialRequests || null,
+        reservationId,
+        req.user.id,
+      ]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Reservation not found." });
+    }
+
+    return res.json({ reservation: result.rows[0] });
+  } catch (error) {
+    console.error("Update reservation error:", error);
+    return res.status(500).json({ error: "Unable to update reservation right now." });
+  }
+});
+
+router.delete("/:id", requireAuth, async (req, res) => {
+  try {
+    const reservationId = Number(req.params.id);
+    if (!Number.isInteger(reservationId) || reservationId < 1) {
+      return res.status(400).json({ error: "Invalid reservation id." });
+    }
+
+    const result = await db.query(
+      `DELETE FROM reservations
+       WHERE id = $1 AND user_id = $2
+       RETURNING id`,
+      [reservationId, req.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Reservation not found." });
+    }
+
+    return res.json({ ok: true, id: reservationId });
+  } catch (error) {
+    console.error("Delete reservation error:", error);
+    return res.status(500).json({ error: "Unable to cancel reservation right now." });
+  }
+});
+
 module.exports = router;
